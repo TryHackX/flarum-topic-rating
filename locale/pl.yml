@@ -178,9 +178,6 @@ tryhackx-topic-rating:
       author_mode_tags_help: "Na przykład z tagiem recenzji. W pozostałych tematach ocena autora liczy się jak każda inna."
       author_mode_tags_none: "Żaden tag nie jest wybrany, więc dotyczy to wszystkich tematów."
       author_mode_tags_some: "{count, plural, one {Dotyczy tematów z tym tagiem.} other {Dotyczy tematów z którymś z # tagów.}}"
-    pills:
-      all: "Wybierz wszystkie"
-      none: "Wyczyść"
     schema:
       Movie: "Film"
       TVSeries: "Serial"

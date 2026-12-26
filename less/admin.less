@@ -1,41 +1,5 @@
-.PillPicker {
-  &-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    margin-bottom: 6px;
-  }
-
-  &-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  &-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    border: 1px solid var(--control-color);
-    border-radius: 16px;
-    background: none;
-    color: var(--text-color);
-    line-height: 1.5;
-    cursor: pointer;
-
-    &.is-picked {
-      background: var(--primary-color);
-      color: var(--button-primary-color, #fff);
-    }
-
-    &:hover,
-    &:focus-visible {
-      outline: 2px solid var(--control-color);
-      outline-offset: 1px;
-    }
-  }
-}
+@import 'pills.less';
+@import 'tabs.less';
 
 .TagPermissionTree {
   align-items: stretch;

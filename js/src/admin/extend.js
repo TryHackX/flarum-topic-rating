@@ -67,8 +67,8 @@ export default [
     .setting(setting('show_moderation_controls', 'window'))
     .setting(setting('realtime_enabled', 'live'))
     .setting(setting('poll_interval', 'live', number(5, 300)))
-    .setting(withTags(setting('schema_tags', 'search', custom('schema-tags'))))
     .setting(withTags(setting('schema_min', 'search', number(1, 1000))))
+    .setting(withTags(setting('schema_tags', 'search', custom('schema-tags'))))
 
     .setting(setting('allow_unactivated', 'people'))
     .setting(withTags(setting('untagged_enabled', 'people')))
