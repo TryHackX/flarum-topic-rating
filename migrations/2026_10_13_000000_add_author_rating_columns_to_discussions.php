@@ -30,9 +30,9 @@ return [
         });
 
         $db = $schema->getConnection();
-        $p = $db->getTablePrefix();
-        $r = "{$p}discussion_ratings";
-        $d = "{$p}discussions";
+        $grammar = $db->getQueryGrammar();
+        $r = $grammar->wrapTable('discussion_ratings');
+        $d = $grammar->wrapTable('discussions');
         $own = "$r.discussion_id = $d.id";
         $notByAuthor = "($d.user_id IS NULL OR $r.user_id <> $d.user_id)";
 

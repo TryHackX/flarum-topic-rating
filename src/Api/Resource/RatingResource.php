@@ -8,19 +8,25 @@ use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
 use Flarum\Discussion\Discussion;
 use Flarum\Http\RequestUtil;
+use Flarum\Settings\SettingsRepositoryInterface;
+use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context;
-use TryHackX\TopicRating\AuthorMode;
-use TryHackX\TopicRating\AuthorModeResolver;
+use TryHackX\TopicRating\Access\RatingPolicy;
 use TryHackX\TopicRating\Rating;
+use TryHackX\TopicRating\ShownRatings;
 
 /**
+ * Lists the ratings of one topic (`discussion_id`) or of one person (`user_id`), never all of them.
+ *
  * @extends AbstractDatabaseResource<Rating>
  */
 class RatingResource extends AbstractDatabaseResource
 {
     public function __construct(
-        protected AuthorModeResolver $authorModes
+        protected RatingPolicy $policy,
+        protected ShownRatings $shown,
+        protected SettingsRepositoryInterface $settings
     ) {
     }
 
@@ -36,59 +42,35 @@ class RatingResource extends AbstractDatabaseResource
 
     public function scope(Builder $query, Context $context): void
     {
-        // Read the plain `discussion_id` query param. (A JSON:API `filter[…]`
-        // can't be used here — core rejects filters on a resource without a
-        // searcher — so there's no `filter` fallback to read.)
-        $discussionId = intval($context->request->getQueryParams()['discussion_id'] ?? 0);
-
-        // This listing has exactly one legitimate use: the ratings modal for a
-        // single discussion. Without a positive discussion id, expose nothing —
-        // never the whole table. (An unauthenticated GET /api/discussion-ratings
-        // with no parameters previously dumped every user↔rating↔discussion row.)
-        if ($discussionId <= 0) {
-            $query->whereRaw('1 = 0');
-            return;
-        }
-
-        // And only ratings on discussions this actor is actually allowed to see,
-        // so private/restricted threads don't leak their ratings to outsiders.
+        $params = $context->request->getQueryParams();
         $actor = RequestUtil::getActor($context->request);
-        $discussion = Discussion::query()->whereVisibleTo($actor)->find($discussionId);
+        $discussion = Discussion::query()->whereVisibleTo($actor)->find((int) ($params['discussion_id'] ?? 0));
 
-        if (! $discussion) {
-            $query->whereRaw('1 = 0');
+        if ($discussion && $this->policy->showsScore($actor, $discussion) && $this->policy->seesRaters($actor, $discussion)) {
+            $this->shown->limit($query, $discussion);
+
             return;
         }
 
-        $query->where('discussion_id', $discussion->id);
+        $person = isset($params['discussion_id']) ? null : User::query()->find((int) ($params['user_id'] ?? 0));
 
-        // List exactly the ratings that make up the displayed score: without the
-        // author's own rating when it's excluded or shown separately, and only the
-        // author's under "author only".
-        $authorId = $discussion->user_id ? (int) $discussion->user_id : null;
+        if ($person && $this->policy->ratingEnabled() && $this->policy->seesRatingsOf($actor, $person)) {
+            $query->where('user_id', $person->id)->whereIn('discussion_id', Discussion::query()
+                ->whereVisibleTo($actor)
+                ->when($actor->id !== $person->id, fn (Builder $topics) => $topics->where('rating_disabled', false))
+                ->select('id'));
 
-        switch ($this->authorModes->resolve($discussion)) {
-            case AuthorMode::EXCLUDE:
-            case AuthorMode::SEPARATE:
-                if ($authorId) {
-                    $query->where('user_id', '!=', $authorId);
-                }
-                break;
-            case AuthorMode::AUTHOR_ONLY:
-                if ($authorId) {
-                    $query->where('user_id', $authorId);
-                } else {
-                    $query->whereRaw('1 = 0');
-                }
-                break;
+            return;
         }
+
+        $query->whereRaw('1 = 0');
     }
 
     public function endpoints(): array
     {
         return [
             Endpoint\Index::make()
-                ->defaultSort('-createdAt')
+                ->defaultSort('-updatedAt,-id')
                 ->defaultInclude(['user'])
                 ->paginate(10, 50),
         ];
@@ -99,6 +81,9 @@ class RatingResource extends AbstractDatabaseResource
         return [
             Schema\Integer::make('rating')
                 ->get(fn (Rating $rating) => (int) $rating->rating),
+            Schema\Str::make('comment')
+                ->nullable()
+                ->get(fn (Rating $rating) => $this->settings->get('tryhackx-topic-rating.comments_enabled') ? $rating->comment : null),
             Schema\DateTime::make('createdAt'),
             Schema\DateTime::make('updatedAt'),
             Schema\Relationship\ToOne::make('user')
@@ -114,6 +99,9 @@ class RatingResource extends AbstractDatabaseResource
     {
         return [
             SortColumn::make('createdAt'),
+            SortColumn::make('updatedAt'),
+            SortColumn::make('rating'),
+            SortColumn::make('id'),
         ];
     }
 }

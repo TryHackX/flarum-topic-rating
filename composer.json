@@ -1,30 +1,15 @@
 {
     "name": "tryhackx/flarum-topic-rating",
-    "description": "Interactive 5-star topic rating system for Flarum with half-star precision, live hover previews, real-time updates, per-device list styles, advanced per-tag permissions and an author-rating \"review mode\".",
+    "description": "Star ratings for Flarum topics: half stars, a window with the spread of ratings, short opinions, rules for tags and groups, and a review mode for authors.",
     "keywords": [
         "flarum",
         "extension",
         "rating",
         "stars",
-        "5-star",
-        "half-star",
-        "discussion",
-        "tag-permissions",
-        "moderation",
-        "review",
-        "review-mode"
+        "reviews"
     ],
     "type": "flarum-extension",
     "license": "MIT",
-    "require": {
-        "php": "^8.3",
-        "flarum/core": "^2.0.2"
-    },
-    "require-dev": {
-        "flarum/suspend": "^2.0",
-        "flarum/tags": "^2.0",
-        "flarum/testing": "^2.0"
-    },
     "authors": [
         {
             "name": "TryHackX",
@@ -35,6 +20,22 @@
     "support": {
         "issues": "https://github.com/TryHackX/flarum-topic-rating/issues",
         "source": "https://github.com/TryHackX/flarum-topic-rating"
+    },
+    "funding": [
+        {
+            "type": "other",
+            "url": "https://github.com/TryHackX/flarum-topic-rating#support-the-project"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "flarum/core": "^2.1"
+    },
+    "require-dev": {
+        "flarum/lock": "^2.0",
+        "flarum/suspend": "^2.0",
+        "flarum/tags": "^2.0",
+        "flarum/testing": "^2.0"
     },
     "autoload": {
         "psr-4": {

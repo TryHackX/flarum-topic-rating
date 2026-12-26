@@ -21,7 +21,6 @@ return [
     },
     'down' => function (Builder $schema) {
         $schema->table('discussion_ratings', function (Blueprint $table) {
-            $table->dropIndex('discussion_ratings_user_id_index');
             $table->dropIndex('discussion_ratings_discussion_updated_index');
         });
     },

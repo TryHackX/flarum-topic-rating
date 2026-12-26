@@ -2,9 +2,7 @@
 
 namespace TryHackX\TopicRating\Api\Controller;
 
-use TryHackX\TopicRating\AuthorMode;
-use TryHackX\TopicRating\AuthorModeResolver;
-use TryHackX\TopicRating\Rating;
+use Carbon\Carbon;
 use Flarum\Discussion\Discussion;
 use Flarum\Http\RequestUtil;
 use Illuminate\Support\Arr;
@@ -12,67 +10,64 @@ use Laminas\Diactoros\Response\JsonResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use TryHackX\TopicRating\Access\RatingPolicy;
+use TryHackX\TopicRating\AuthorMode;
+use TryHackX\TopicRating\AuthorModeResolver;
+use TryHackX\TopicRating\Rating;
+use TryHackX\TopicRating\RatingWriter;
+use TryHackX\TopicRating\ShownRatings;
 
 class PollRatingController implements RequestHandlerInterface
 {
     public function __construct(
-        protected AuthorModeResolver $authorModes
+        protected AuthorModeResolver $authorModes,
+        protected RatingPolicy $policy,
+        protected ShownRatings $shown,
+        protected RatingWriter $writer
     ) {
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
         $params = $request->getQueryParams();
-        $discussionId = intval(Arr::get($params, 'discussion_id', 0));
         $since = Arr::get($params, 'since');
-
-        // Only poll discussions the actor may see — otherwise aggregate ratings
-        // (and their existence) leak for private/restricted threads.
         $actor = RequestUtil::getActor($request);
-        $discussion = Discussion::whereVisibleTo($actor)->findOrFail($discussionId);
-
+        $discussion = Discussion::whereVisibleTo($actor)->findOrFail((int) Arr::get($params, 'discussion_id'));
         $authorMode = $this->authorModes->resolve($discussion);
+        $visible = $this->policy->showsScore($actor, $discussion);
+        $own = $actor->id ? Rating::query()->where('discussion_id', $discussion->id)->where('user_id', $actor->id)->first() : null;
 
         $result = [
-            'ratingAverage' => (float) $discussion->rating_average,
-            'ratingCount' => (int) $discussion->rating_count,
-            'lastRatedAt' => $discussion->last_rated_at
-                ? (is_string($discussion->last_rated_at) ? $discussion->last_rated_at : $discussion->last_rated_at->toIso8601String())
-                : null,
+            'ratingAverage' => $visible ? (float) $discussion->rating_average : 0.0,
+            'ratingCount' => $visible ? (int) $discussion->rating_count : 0,
+            'lastRatedAt' => $visible && $discussion->last_rated_at ? Carbon::parse($discussion->last_rated_at)->toIso8601String() : null,
             'ratingDisabled' => (bool) $discussion->rating_disabled,
+            'ratingFrozen' => $this->policy->isFrozen($discussion),
             'ratingAuthorMode' => $authorMode,
-            'authorRating' => AuthorMode::exposesAuthorRating($authorMode) && $discussion->author_rating !== null
+            'authorRating' => $visible && AuthorMode::exposesAuthorRating($authorMode) && $discussion->author_rating !== null
                 ? (int) $discussion->author_rating
                 : null,
+            'serverTime' => gmdate('Y-m-d\TH:i:s\Z'),
         ];
 
-        // Every stored rating (what "Reset All Ratings" deletes) — only for those
-        // who may reset, like the matching Discussion attribute.
-        if ($actor->hasPermission('discussion.rate.reset')) {
+        if ($actor->can('rate.reset', $discussion)) {
             $result['ratingTotalCount'] = (int) $discussion->community_rating_count + ($discussion->author_rating !== null ? 1 : 0);
         }
 
         if ($actor->id) {
-            $userRating = Rating::where('discussion_id', $discussionId)
-                ->where('user_id', $actor->id)
-                ->first();
-            $result['userRating'] = $userRating ? (int) $userRating->rating : null;
+            $result['userRating'] = $own ? (int) $own->rating : null;
         }
 
-        // Server clock, taken BEFORE the "anything new?" check: the client sends it
-        // back as the next `since`, so polling never depends on the visitor's
-        // (possibly skewed) clock and nothing written after this check is missed.
-        $result['serverTime'] = gmdate('Y-m-d\TH:i:s\Z');
+        // Dates have whole seconds, so ">=" may repeat a rating but never misses one.
+        if ($visible && is_string($since) && $since !== '' && ($sinceTime = strtotime($since)) !== false) {
+            $result['hasNewRatings'] = Rating::query()->where('discussion_id', $discussion->id)->where('updated_at', '>=', gmdate('Y-m-d H:i:s', $sinceTime))->exists();
+        }
 
-        // `since` comes from the client; only use it when it parses as a date, and
-        // compare in the database's own format (UTC, like every Flarum timestamp)
-        // — a raw ISO string compares as text on SQLite. `>=` because timestamps
-        // have one-second precision: a duplicate refresh beats a missed rating.
-        if (is_string($since) && $since !== '' && ($sinceTime = strtotime($since)) !== false) {
-            $newRatingsCount = Rating::where('discussion_id', $discussionId)
-                ->where('updated_at', '>=', gmdate('Y-m-d H:i:s', $sinceTime))
-                ->count();
-            $result['hasNewRatings'] = $newRatingsCount > 0;
+        if (Arr::get($params, 'details')) {
+            $result['spread'] = $visible ? $this->shown->spread($discussion) : null;
+            $result['seesRaters'] = $this->policy->seesRaters($actor, $discussion);
+            $result['mayComment'] = $this->writer->commentsAllowed($actor, $discussion);
+            $result['userComment'] = $own?->comment;
         }
 
         return new JsonResponse($result);

@@ -5,7 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.7.0] - 2026-12-26
+
+Needs Flarum 2.1.
+
+### Added
+- **The window with ratings shows the average and five bars**, and the list keeps the latest change on top.
+- Your own rating below the stars with a button to remove it.
+- The average and the number of people next to the stars.
+- Short opinions next to the stars (off by default).
+- Rating with the keyboard, and sentences for screen readers.
+- A tab in the profile with one's own rated topics, private until shared.
+- One notification a day per topic for its author.
+- Stars in the composer when the topic is a review.
+- Rating of a topic can be closed with the result kept, also by itself in locked topics.
+- Moderators delete a single rating or opinion. Administrators see the latest ratings and delete all ratings of one person.
+- The permission *See who rated a topic*.
+- Protection from pushed ratings: least age of the account, least posts, ratings per minute.
+- `AggregateRating` data for search engines in chosen tags (off by default).
+- Ratings in the data export of `flarum/gdpr`.
+
+### Changed
+- A second click on the same star no longer removes the rating.
+- On a phone, touching the stars on the list opens a window with large stars instead of rating at once.
+- Guests who click a star get the log-in window.
+- Stars are rounded to the nearest half: 4.99 no longer looks like 4.5.
+- The panel has tabs and one Save button.
+- An open topic asks for new ratings less often while nothing changes.
+- The donation window is replaced by a link to the README.
+
+### Fixed
+- **The averages and names of ratings in hidden or restricted topics are no longer given out** by the list of ratings and by the refreshing.
+- Permissions of restricted tags and of subtags are respected, and a topic with both a parent and a child tag follows the child.
+- Two ratings at the same moment no longer leave a wrong average.
+- An own rating can be withdrawn after rating of the topic was hidden.
+- The list in the window no longer jumps, repeats people or misses them after a failed page.
+- "Last rated" appears right after the first rating.
+- Texts and lines in the windows are readable in the light and the dark theme.
+- The sentence for people who cannot rate no longer covers titles on the list.
+- Dates and numbers follow the language of the forum.
 
 ## [2.6.1] - 2026-10-20
 

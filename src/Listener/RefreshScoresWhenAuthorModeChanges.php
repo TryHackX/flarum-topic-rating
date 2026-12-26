@@ -4,6 +4,7 @@ namespace TryHackX\TopicRating\Listener;
 
 use Flarum\Extension\Event\Disabled;
 use Flarum\Extension\Event\Enabled;
+use Flarum\Settings\Event\Reset;
 use Flarum\Settings\Event\Saved;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Container\Container;
@@ -34,6 +35,7 @@ class RefreshScoresWhenAuthorModeChanges
     public function subscribe(Dispatcher $events): void
     {
         $events->listen(Saved::class, $this->whenSettingsSaved(...));
+        $events->listen(Reset::class, $this->whenSettingsReset(...));
         $events->listen(Enabled::class, $this->whenExtensionToggled(...));
         $events->listen(Disabled::class, $this->whenExtensionToggled(...));
     }
@@ -42,6 +44,13 @@ class RefreshScoresWhenAuthorModeChanges
     {
         if (array_key_exists(AuthorModeResolver::MODE_SETTING, $event->settings)
             || array_key_exists(AuthorModeResolver::TAGS_SETTING, $event->settings)) {
+            $this->refresh();
+        }
+    }
+
+    public function whenSettingsReset(Reset $event): void
+    {
+        if (array_intersect([AuthorModeResolver::MODE_SETTING, AuthorModeResolver::TAGS_SETTING], $event->keys)) {
             $this->refresh();
         }
     }

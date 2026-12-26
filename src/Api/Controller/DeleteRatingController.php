@@ -2,21 +2,22 @@
 
 namespace TryHackX\TopicRating\Api\Controller;
 
-use TryHackX\TopicRating\Rating;
-use TryHackX\TopicRating\RatingRecalculator;
 use Flarum\Discussion\Discussion;
+use Flarum\Foundation\ValidationException;
 use Flarum\Http\RequestUtil;
 use Illuminate\Support\Arr;
 use Laminas\Diactoros\Response\EmptyResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use TryHackX\TopicRating\Access\RatingPolicy;
+use TryHackX\TopicRating\RatingWriter;
 
 class DeleteRatingController implements RequestHandlerInterface
 {
-    public function __construct(
-        protected RatingRecalculator $recalculator
-    ) {
+    public function __construct(protected RatingWriter $writer, protected RatingPolicy $policy, protected TranslatorInterface $translator)
+    {
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface
@@ -24,22 +25,14 @@ class DeleteRatingController implements RequestHandlerInterface
         $actor = RequestUtil::getActor($request);
         $actor->assertRegistered();
 
-        $data = Arr::get($request->getParsedBody(), 'data.attributes', []);
-        $discussionId = intval(Arr::get($data, 'discussionId', 0));
+        $discussion = Discussion::whereVisibleTo($actor)->findOrFail((int) Arr::get($request->getParsedBody(), 'data.attributes.discussionId'));
+        $actor->assertPermission($this->policy->ratingEnabled());
 
-        // Confirm the discussion is visible to the actor before touching the
-        // ratings table — same ordering as CreateRatingController, so a restricted
-        // or missing discussion returns 404 before any rating lookup.
-        $discussion = Discussion::whereVisibleTo($actor)->findOrFail($discussionId);
-        $actor->assertCan('rate', $discussion);
+        if (! $discussion->rating_disabled && $this->policy->isFrozen($discussion)) {
+            throw new ValidationException(['rating' => $this->translator->trans('tryhackx-topic-rating.api.rating_frozen')]);
+        }
 
-        $rating = Rating::where('discussion_id', $discussionId)
-            ->where('user_id', $actor->id)
-            ->firstOrFail();
-
-        $rating->delete();
-
-        $this->recalculator->recalculate($discussion);
+        $this->writer->withdraw($actor, $discussion);
 
         return new EmptyResponse(204);
     }

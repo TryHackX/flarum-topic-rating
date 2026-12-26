@@ -1,5 +1,7 @@
 /vendor/
-/composer.lock
 /js/node_modules/
-/tests/.phpunit.cache/
+composer.lock
+tests/.phpunit.cache
 .phpunit.result.cache
+# Throw-away test install created by flarum/testing (when FLARUM_TEST_TMP_DIR_LOCAL points here)
+/tests/integration/tmp/

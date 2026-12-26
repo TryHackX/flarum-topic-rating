@@ -40,8 +40,8 @@ class FrontendAssetsTest extends TestCase
 
         $admin = $this->compiledCss('admin');
         // Per-tag cards: up to 4 columns of at least 340px, stretched across the settings column.
-        $this->assertStringContainsString('max(min(340px, 100%), calc((100% - 3 * 12px) / 4))', $admin);
+        $this->assertStringContainsString('minmax(min(100%, 360px), 1fr)', $admin);
         $this->assertMatchesRegularExpression('/\.TagPermissionTree-list\s*\{[^}]*align-self:\s*stretch/', $admin);
-        $this->assertStringContainsString('.AuthorRatingSettings', $admin);
+        $this->assertStringContainsString('.PillPicker-pill', $admin);
     }
 }

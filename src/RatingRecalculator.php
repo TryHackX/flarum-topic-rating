@@ -2,7 +2,6 @@
 
 namespace TryHackX\TopicRating;
 
-use Flarum\Discussion\Discussion;
 use Flarum\Extension\ExtensionManager;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -48,15 +47,17 @@ class RatingRecalculator
     ) {
     }
 
-    /**
-     * Recompute everything for one discussion (after a rating write).
-     */
-    public function recalculate(Discussion $discussion): void
+    public function write(int $discussionId, callable $change): mixed
     {
-        $id = (int) $discussion->id;
-        if ($id > 0) {
-            $this->recalculateMany([$id]);
-        }
+        return $this->db->transaction(function () use ($discussionId, $change) {
+            $this->db->table('discussions')->where('id', $discussionId)->lockForUpdate()->value('id');
+
+            $result = $change();
+
+            $this->recalculateMany([$discussionId]);
+
+            return $result;
+        }, 3);
     }
 
     /**
@@ -131,9 +132,9 @@ class RatingRecalculator
         // ->table('discussions'), but raw subqueries must prefix their own table
         // names or they'd break on a prefixed install. The prefix is trusted
         // config (never user input), so interpolating it is safe.
-        $p = $this->db->getTablePrefix();
-        $r = "{$p}discussion_ratings";
-        $d = "{$p}discussions";
+        $grammar = $this->db->getQueryGrammar();
+        $r = $grammar->wrapTable('discussion_ratings');
+        $d = $grammar->wrapTable('discussions');
 
         $own = "$r.discussion_id = $d.id";
         $byAuthor = "$r.user_id = $d.user_id";
