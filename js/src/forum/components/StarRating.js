@@ -22,12 +22,6 @@ export function openRatings(discussion, rate = false) {
   app.modal.show(RatingsModal, { discussion, rate });
 }
 
-/**
- * The rating of a topic.
- *
- * Attrs: `discussion`, `size` (small on the list, normal, large), `variant` (full, single_filled, single_bucket), `interactive`,
- * `tooltip`, `showCount`, `showNumber`, `showOwn`, `clickToModal`, `onrated`.
- */
 export default class StarRating extends Component {
   oninit(vnode) {
     super.oninit(vnode);

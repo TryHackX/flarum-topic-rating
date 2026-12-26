@@ -17,8 +17,6 @@ use TryHackX\TopicRating\Rating;
 use TryHackX\TopicRating\ShownRatings;
 
 /**
- * Lists the ratings of one topic (`discussion_id`) or of one person (`user_id`), never all of them.
- *
  * @extends AbstractDatabaseResource<Rating>
  */
 class RatingResource extends AbstractDatabaseResource

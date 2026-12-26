@@ -7,11 +7,6 @@ import { DISABLED, ENABLED, GROUPS, INHERIT, keyOf, overridesCount } from '../ut
 
 const t = (key, params) => app.translator.trans('tryhackx-topic-rating.admin.settings.' + key, params, true);
 
-/**
- * One tag with its rule, and the secondary tags below it when it is a main tag.
- *
- * Attrs: `item`, `parent`, `secondary`, `config`, `expanded`, `ontoggle(id)`, `onchange(key, rule)`.
- */
 export default class TagPermissionRow extends Component {
   view() {
     const { item: tag, parent = null, secondary = [], config, expanded, ontoggle, onchange } = this.attrs;

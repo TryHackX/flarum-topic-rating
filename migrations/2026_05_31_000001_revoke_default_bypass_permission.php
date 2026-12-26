@@ -10,8 +10,5 @@ return [
             ->delete();
     },
     'down' => function (Builder $schema) {
-        // No-op: we don't re-grant on rollback because the original default
-        // (Moderator only) was the wrong choice; admins should consciously
-        // pick which group gets the bypass in the Permission grid.
     },
 ];

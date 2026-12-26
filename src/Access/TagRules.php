@@ -6,9 +6,6 @@ use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\Tags\Tag;
 use Illuminate\Support\Collection;
 
-/**
- * What the panel says about rating in topics with given tags.
- */
 class TagRules
 {
     /**
@@ -36,7 +33,6 @@ class TagRules
 
     /**
      * @param Collection<int, Tag> $tags
-     *
      * @return array<int, array{state: string, groups?: array<int, int|string>}>
      */
     public function statesFor(Collection $tags): array
@@ -70,7 +66,6 @@ class TagRules
 
     /**
      * @param array{state: string, groups?: array<int, int|string>} $fallback
-     *
      * @return array{state: string, groups?: array<int, int|string>}
      */
     protected function stateOr(mixed $entry, array $fallback): array

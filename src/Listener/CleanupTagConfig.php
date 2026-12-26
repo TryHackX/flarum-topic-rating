@@ -9,19 +9,6 @@ use TryHackX\TopicRating\AuthorMode;
 use TryHackX\TopicRating\AuthorModeResolver;
 use TryHackX\TopicRating\Job\RefreshEffectiveScores;
 
-/**
- * Strip a deleted tag from this extension's tag-based settings, so they don't
- * keep growing with dead IDs (or silently change meaning).
- *
- * `tryhackx-topic-rating.tag_config` — cleaned keys:
- *   - "{tagId}"                 — when the deleted tag was used standalone
- *   - "{tagId}_{secondaryId}"   — when the deleted tag was the primary
- *   - "{primaryId}_{tagId}"     — when the deleted tag was a secondary
- *
- * `tryhackx-topic-rating.author_mode_tags` — the id is removed from the author
- * mode's tag scope. If it was the last one, the mode is switched off instead of
- * letting an empty scope ("every discussion") widen it to the whole forum.
- */
 class CleanupTagConfig
 {
     public function __construct(
@@ -85,9 +72,6 @@ class CleanupTagConfig
             $this->settings->set(AuthorModeResolver::MODE_SETTING, AuthorMode::DEFAULT);
         }
 
-        // Discussions in the deleted tag leave the scope: re-derive the scores.
-        // The scope no longer lists the tag, so this is already correct while its
-        // pivot rows still exist (this runs just before the delete).
         $this->queue->push(new RefreshEffectiveScores());
     }
 }

@@ -14,18 +14,8 @@ use TryHackX\TopicRating\AuthorMode;
 use TryHackX\TopicRating\AuthorModeResolver;
 use TryHackX\TopicRating\Job\RefreshEffectiveScores;
 
-/**
- * The stored rating_count / rating_average depend on the author mode, so they
- * must be re-derived whenever what decides a discussion's mode changes:
- *  - the mode or its tag scope is saved in the admin panel;
- *  - flarum/tags is enabled or disabled while a tag scope is configured (the
- *    scope only applies while Tags is on).
- * (A single discussion being retagged is handled by RefreshScoreWhenRetagged.)
- */
 class RefreshScoresWhenAuthorModeChanges
 {
-    // The container, not the queue itself: subscribers are built while the app
-    // boots, so a direct Queue dependency would be constructed on every request.
     public function __construct(
         protected Container $container,
         protected SettingsRepositoryInterface $settings

@@ -153,9 +153,6 @@ class RatingPolicy extends AbstractPolicy
         return $this->tagRules->allDisabled($tags);
     }
 
-    /**
-     * The result stays, but nobody can add, change or withdraw a rating.
-     */
     public function isFrozen(Discussion $discussion): bool
     {
         return $discussion->rating_frozen

@@ -58,7 +58,6 @@ class PollRatingController implements RequestHandlerInterface
             $result['userRating'] = $own ? (int) $own->rating : null;
         }
 
-        // Dates have whole seconds, so ">=" may repeat a rating but never misses one.
         if ($visible && is_string($since) && $since !== '' && ($sinceTime = strtotime($since)) !== false) {
             $result['hasNewRatings'] = Rating::query()->where('discussion_id', $discussion->id)->where('updated_at', '>=', gmdate('Y-m-d H:i:s', $sinceTime))->exists();
         }

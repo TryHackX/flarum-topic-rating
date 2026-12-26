@@ -30,7 +30,6 @@ export default class TagPermissionTree extends Component {
     );
   }
 
-  // "Chosen groups" without any group yet changes nothing, so it is only kept on the screen.
   shown() {
     return { ...parseConfig(this.attrs.stream()), ...this.groups };
   }

@@ -1,9 +1,5 @@
 const MOST = 50;
 
-/**
- * Pages of ratings without gaps and repeats: a failed page is asked for again, and a refresh
- * swaps the whole visible part at once.
- */
 export default class RatingList {
   constructor({ fetch, changed = () => {}, page = 10 }) {
     this.fetch = fetch;

@@ -14,11 +14,6 @@ export const groupPills = () =>
 
 export const tagPills = (tags) => tags.map((tag) => ({ id: tag.id(), name: tag.name(), icon: tag.icon(), color: tag.color() }));
 
-/**
- * Round buttons to pick any number of groups or tags.
- *
- * Attrs: `items`, `selected` (ids), `onchange(ids)`, `toolbar`.
- */
 export default class PillPicker extends Component {
   view() {
     const { items, selected, onchange, toolbar } = this.attrs;

@@ -23,18 +23,12 @@ export function showsAuthorBadge(mode, authorRating) {
   return mode === MODE_SEPARATE && authorRating !== null && authorRating > 0;
 }
 
-/**
- * Whether a new topic with these tags is a review, so its author should rate it.
- */
 export function wantsAuthorRating(mode, scope, tagIds) {
   return [MODE_SEPARATE, MODE_AUTHOR_ONLY].includes(normalizeMode(mode)) && (!scope.length || tagIds.some((id) => scope.includes(String(id))));
 }
 
 /**
- * The key of the sentence shown under the mouse, below `tryhackx-topic-rating.forum.tooltip`.
- *
- * @param {{isLoggedIn: boolean, requiresActivation: boolean, canRate: boolean, displayMode: string, mode: string, viewerIsAuthor: boolean,
- *   userRating: number|null, count: number, frozen?: boolean, wait?: {until: string|null, posts: number|null}|null}} s
+ * @param {{isLoggedIn: boolean, requiresActivation: boolean, canRate: boolean, displayMode: string, mode: string, viewerIsAuthor: boolean, userRating: number|null, count: number, frozen?: boolean, wait?: {until: string|null, posts: number|null}|null}} s
  */
 export function tooltipKey(s) {
   const mode = normalizeMode(s.mode);
@@ -58,9 +52,6 @@ export function hasAnyScore(count, mode, authorRating) {
   return (count || 0) > 0 || showsAuthorBadge(mode, authorRating);
 }
 
-/**
- * Every stored rating, also those left out of the score. Only moderators get the total.
- */
 export function storedRatingCount(discussion) {
   const total = discussion.ratingTotalCount ? discussion.ratingTotalCount() : undefined;
   const shown = discussion.ratingCount() || 0;

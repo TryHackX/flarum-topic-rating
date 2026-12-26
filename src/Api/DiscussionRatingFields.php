@@ -17,9 +17,6 @@ class DiscussionRatingFields
     protected const PRELOAD_CAP = 5000;
 
     /**
-     * The actor's own ratings, loaded once per request. Keyed by the actor object and not by the id,
-     * because these fields outlive a single request.
-     *
      * @var \WeakMap<User, object{ratings: array<int, int>, complete: bool, misses: array<int, int|null>}>
      */
     protected \WeakMap $actorRatings;

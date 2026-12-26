@@ -5,11 +5,6 @@ import { averageToStars, starStates, valueAt } from '../utils/stars';
 
 const STEPS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
 
-/**
- * Stars to rate with the mouse, a finger or the keyboard.
- *
- * Attrs: `average` (0 to 5), `own` (the viewer's rating in half stars or null), `onrate(value, pointer)` and `onwithdraw()`. Never name an attribute after a Mithril lifecycle method, it would run when the stars leave the page.
- */
 export default class StarInput extends Component {
   oninit(vnode) {
     super.oninit(vnode);
@@ -96,7 +91,6 @@ export default class StarInput extends Component {
     e.stopPropagation();
   }
 
-  // Rows of the discussion list do not redraw for this, so the stars are painted by hand.
   show(value) {
     if (value === this.preview || !this.element) return;
 

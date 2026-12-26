@@ -5,11 +5,6 @@ namespace TryHackX\TopicRating\Console;
 use Flarum\Console\AbstractCommand;
 use TryHackX\TopicRating\RatingRecalculator;
 
-/**
- * `php flarum topic-rating:recalculate` — rebuilds every discussion's cached
- * rating aggregates from the stored ratings. Normally never needed (writes keep
- * them in sync); useful after importing ratings or editing the database by hand.
- */
 class RecalculateRatingsCommand extends AbstractCommand
 {
     public function __construct(

@@ -13,9 +13,6 @@ use TryHackX\TopicRating\AuthorModeResolver;
 use TryHackX\TopicRating\Notification\NewRatingsBlueprint;
 use TryHackX\TopicRating\Rating;
 
-/**
- * One notification per topic and day for its author: how many new ratings and the average, without names.
- */
 class NotifyAuthor extends AbstractJob
 {
     public function __construct(protected int $discussionId, protected ?string $since)

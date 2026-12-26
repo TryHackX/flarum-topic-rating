@@ -14,9 +14,6 @@ const KEYS = [
 
 const url = (path = '') => app.forum.attribute('apiUrl') + '/discussion-ratings' + path;
 
-/**
- * Puts the answer of the server into the topic. Returns whether anything changed.
- */
 export function applyRatings(discussion, data) {
   const attributes = Object.fromEntries(KEYS.filter((key) => data[key] !== undefined).map((key) => [key, data[key]]));
   const changed = Object.keys(attributes).some((key) => key !== 'lastRatedAt' && attributes[key] !== discussion.attribute(key));

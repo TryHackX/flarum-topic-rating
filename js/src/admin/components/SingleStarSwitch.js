@@ -3,9 +3,6 @@ import Switch from 'flarum/common/components/Switch';
 
 const on = (value) => !!value && value !== '0';
 
-/**
- * A switch that is only shown when the list uses a single star.
- */
 export default class SingleStarSwitch extends Component {
   view() {
     const { stream, getSetting, label, help, requires } = this.attrs;

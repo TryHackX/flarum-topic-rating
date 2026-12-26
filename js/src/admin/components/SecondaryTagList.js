@@ -5,9 +5,6 @@ import { DISABLED, ENABLED } from '../utils/tagConfig';
 
 const t = (key) => app.translator.trans('tryhackx-topic-rating.admin.settings.' + key);
 
-/**
- * Which secondary tags allow rating when a topic has no main tag.
- */
 export default class SecondaryTagList extends Component {
   view() {
     const { tags, config, onchange } = this.attrs;

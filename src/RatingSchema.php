@@ -8,9 +8,6 @@ use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\Guest;
 use TryHackX\TopicRating\Access\RatingPolicy;
 
-/**
- * Tells search engines the score of a topic, only in the tags chosen in the panel.
- */
 class RatingSchema
 {
     public const TYPES = ['Movie', 'TVSeries', 'VideoGame', 'SoftwareApplication', 'Book', 'MusicAlbum', 'Product'];

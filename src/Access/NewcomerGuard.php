@@ -5,9 +5,6 @@ namespace TryHackX\TopicRating\Access;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 
-/**
- * Keeps ratings from accounts made only to push a score up or down.
- */
 class NewcomerGuard
 {
     public function __construct(protected SettingsRepositoryInterface $settings)

@@ -5,10 +5,6 @@ namespace TryHackX\TopicRating;
 use Flarum\Discussion\Discussion;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * The ratings that make up the score of a topic: without the author's own when it is left out or
- * shown separately, and only the author's when nobody else rates.
- */
 class ShownRatings
 {
     public function __construct(protected AuthorModeResolver $authorModes)
@@ -17,7 +13,6 @@ class ShownRatings
 
     /**
      * @param Builder<Rating> $query
-     *
      * @return Builder<Rating>
      */
     public function limit(Builder $query, Discussion $discussion): Builder
