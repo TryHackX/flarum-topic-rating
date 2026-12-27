@@ -2,6 +2,7 @@
 
 namespace TryHackX\TopicRating;
 
+use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
@@ -99,6 +100,10 @@ return [
             (new Extend\Event())
                 ->listen(Deleting::class, CleanupTagConfig::class)
                 ->listen(DiscussionWasTagged::class, RefreshScoreWhenRetagged::class),
+            (new Extend\ApiResource(DiscussionResource::class))
+                ->endpoint([Endpoint\Index::class, Endpoint\Show::class], fn (Endpoint\Index|Endpoint\Show $endpoint) => $endpoint->eagerLoad(['tags'])),
+            (new Extend\ApiResource(RatingResource::class))
+                ->endpoint(Endpoint\Index::class, fn (Endpoint\Index $endpoint) => $endpoint->eagerLoadWhenIncluded(['discussion' => ['discussion.tags']])),
         ]),
 
     (new Extend\Event())

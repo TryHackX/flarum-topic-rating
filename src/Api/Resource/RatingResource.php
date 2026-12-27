@@ -70,6 +70,7 @@ class RatingResource extends AbstractDatabaseResource
             Endpoint\Index::make()
                 ->defaultSort('-updatedAt,-id')
                 ->defaultInclude(['user'])
+                ->eagerLoadWhenIncluded(['discussion' => ['discussion.state']])
                 ->paginate(10, 50),
         ];
     }

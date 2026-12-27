@@ -76,19 +76,10 @@ class AuthorModeResolver
      */
     protected function discussionTagIds(Discussion $discussion): array
     {
-        if ($discussion->relationLoaded('tags')) {
-            return $discussion->getRelation('tags')->pluck('id')->map(fn ($id) => (string) $id)->all();
-        }
-
-        if (! $discussion->exists) {
+        if (! $discussion->exists && ! $discussion->relationLoaded('tags')) {
             return [];
         }
 
-        return $discussion->getConnection()
-            ->table('discussion_tag')
-            ->where('discussion_id', $discussion->id)
-            ->pluck('tag_id')
-            ->map(fn ($id) => (string) $id)
-            ->all();
+        return $discussion->tags->map(fn ($tag) => (string) $tag->id)->all();
     }
 }

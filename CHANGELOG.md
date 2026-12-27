@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.5] - 2026-12-27
+
+### Changed
+- **The page with the ratings of one person asks the database far less.** The tags and the reading state of its topics are read once for the whole page. Until now every topic asked for both separately: 15 ratings took 46 queries, now they take 18.
+- The list of topics and an open topic ask for the tags themselves. Until now this extension relied on Tags, which happens to read them for these two.
+- An open topic reads its tags once also when the rules for authors apply only to chosen tags. Until now it read them twice.
+
 ## [2.7.4] - 2026-12-27
 
 ### Fixed

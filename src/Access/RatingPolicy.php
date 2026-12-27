@@ -258,7 +258,7 @@ class RatingPolicy extends AbstractPolicy
     protected function loadDiscussionTags(Discussion $discussion)
     {
         try {
-            return $discussion->relationLoaded('tags') ? $discussion->getRelation('tags') : $discussion->tags()->get();
+            return $discussion->tags;
         } catch (\PDOException $e) {
             throw $e;
         } catch (\Throwable) {
