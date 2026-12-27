@@ -90,11 +90,14 @@ return [
     (new Extend\Conditional())
         ->whenExtensionEnabled('flarum-gdpr', fn () => [
             (new UserData())->addType(Ratings::class),
+        ])
+        ->whenExtensionEnabled('flarum-tags', fn () => [
+            (new Extend\Event())
+                ->listen(Deleting::class, CleanupTagConfig::class)
+                ->listen(DiscussionWasTagged::class, RefreshScoreWhenRetagged::class),
         ]),
 
     (new Extend\Event())
-        ->listen(Deleting::class, CleanupTagConfig::class)
-        ->listen(DiscussionWasTagged::class, RefreshScoreWhenRetagged::class)
         ->subscribe(RefreshScoresWhenAuthorModeChanges::class)
         ->subscribe(ReleaseRatingsOfDeletedUser::class),
 

@@ -70,7 +70,13 @@
                 "name": "fas fa-star",
                 "color": "#ffffff",
                 "backgroundColor": "#f0ad4e"
-            }
+            },
+            "optional-dependencies": [
+                "flarum/approval",
+                "flarum/gdpr",
+                "flarum/lock",
+                "flarum/tags"
+            ]
         }
     },
     "config": {

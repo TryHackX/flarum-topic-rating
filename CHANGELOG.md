@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.3] - 2026-12-27
+
+### Changed
+- `composer.json` names the extensions that this one works with when they are there: Tags, Lock, Approval and GDPR.
+- What reacts to tags is registered only when Tags is switched on.
+- The tools that build the scripts are up to date, `npm audit` reports nothing.
+
 ## [2.7.2] - 2026-12-26
 
 ### Changed
