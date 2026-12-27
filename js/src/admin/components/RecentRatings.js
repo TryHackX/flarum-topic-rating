@@ -50,7 +50,8 @@ export default class RecentRatings extends Component {
 
     app
       .request({ method: 'DELETE', url: url(path) })
-      .then(() => {
+      .then((answer) => {
+        if (answer?.left) app.alerts.show({ type: 'success' }, t('removing_rest', { count: answer.left }));
         this.user = null;
         this.reload();
       })

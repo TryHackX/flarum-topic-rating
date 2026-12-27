@@ -24,6 +24,7 @@ use TryHackX\TopicRating\Listener\RefreshScoresWhenAuthorModeChanges;
 use TryHackX\TopicRating\Listener\RefreshScoreWhenRetagged;
 use TryHackX\TopicRating\Listener\ReleaseRatingsOfDeletedUser;
 use TryHackX\TopicRating\Notification\NewRatingsBlueprint;
+use TryHackX\TopicRating\Provider\TopicRatingServiceProvider;
 
 $oneOf = fn (array $values, string $default) => fn ($value): string => in_array($value, $values, true) ? $value : $default;
 
@@ -53,6 +54,9 @@ return [
         ->cast('last_rated_at', 'datetime')
         ->cast('rating_disabled', 'boolean')
         ->cast('rating_frozen', 'boolean'),
+
+    (new Extend\ServiceProvider())
+        ->register(TopicRatingServiceProvider::class),
 
     new Extend\ApiResource(RatingResource::class),
 

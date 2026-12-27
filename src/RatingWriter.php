@@ -12,6 +12,7 @@ use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Database\ConnectionInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TryHackX\TopicRating\Job\NotifyAuthor;
+use TryHackX\TopicRating\Job\RemoveRatingsOfUser;
 
 class RatingWriter
 {
@@ -106,15 +107,30 @@ class RatingWriter
 
     public function removeAllOfUser(User $actor, int $userId): int
     {
-        $ids = Rating::query()->where('user_id', $userId)->pluck('discussion_id')->all();
-        $removed = Rating::query()->where('user_id', $userId)->delete();
+        $ids = $this->recalculator->ratedBy($userId);
 
-        if ($removed) {
-            $this->recalculator->recalculateMany($ids);
-            $this->log($actor, $removed, $userId, null);
+        if (! $ids) {
+            return 0;
         }
 
-        return $removed;
+        $removalId = 0;
+
+        $this->recalculator->takeBack($userId, array_slice($ids, 0, RatingRecalculator::BATCH), function (int $removed) use ($actor, $userId, &$removalId): void {
+            $removalId = $this->log($actor, $removed, $userId, null);
+        });
+
+        if (count($ids) > RatingRecalculator::BATCH) {
+            $this->queue->push(new RemoveRatingsOfUser($userId, $removalId));
+        }
+
+        return count($ids);
+    }
+
+    public function removeRestOfUser(int $userId, int $removalId): void
+    {
+        $this->recalculator->takeBack($userId, null, function (int $removed) use ($removalId): void {
+            $this->db->table('discussion_rating_removals')->where('id', $removalId)->increment('amount', $removed);
+        });
     }
 
     public function commentsAllowed(User $actor, Discussion $discussion): bool
@@ -135,9 +151,9 @@ class RatingWriter
         }
     }
 
-    protected function log(User $actor, int $amount, ?int $userId, ?int $discussionId): void
+    protected function log(User $actor, int $amount, ?int $userId, ?int $discussionId): int
     {
-        $this->db->table('discussion_rating_removals')->insert([
+        return $this->db->table('discussion_rating_removals')->insertGetId([
             'actor_id' => $actor->id,
             'user_id' => $userId,
             'discussion_id' => $discussionId,

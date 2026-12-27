@@ -45,8 +45,6 @@ class ReleaseRatingsOfDeletedUser
             return;
         }
 
-        Rating::query()->where('user_id', $user->id)->delete();
-
-        $this->container->make(RatingRecalculator::class)->recalculateMany($ids);
+        $this->container->make(RatingRecalculator::class)->takeBack((int) $user->id, $ids);
     }
 }

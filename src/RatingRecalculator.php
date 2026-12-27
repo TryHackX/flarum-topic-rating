@@ -9,6 +9,7 @@ use Illuminate\Database\Query\Builder;
 class RatingRecalculator
 {
     public const CHUNK = 5000;
+    public const BATCH = 1000;
 
     public function __construct(
         protected ConnectionInterface $db,
@@ -27,6 +28,35 @@ class RatingRecalculator
 
             return $result;
         }, 3);
+    }
+
+    /**
+     * @return array<int, int> ids of the discussions this person has rated
+     */
+    public function ratedBy(int $userId): array
+    {
+        return $this->db->table('discussion_ratings')->where('user_id', $userId)->orderBy('discussion_id')->pluck('discussion_id')->all();
+    }
+
+    /**
+     * @param array<int, int|string>|null $discussionIds null = every discussion this person has rated
+     * @param (callable(int): void)|null $record told in the same transaction how many ratings are gone
+     */
+    public function takeBack(int $userId, ?array $discussionIds = null, ?callable $record = null): void
+    {
+        foreach (array_chunk(self::cleanIds($discussionIds ?? $this->ratedBy($userId)), self::BATCH) as $batch) {
+            $this->db->transaction(function () use ($userId, $batch, $record): void {
+                $this->db->table('discussions')->whereIn('id', $batch)->orderBy('id')->lockForUpdate()->pluck('id');
+
+                $removed = $this->db->table('discussion_ratings')->where('user_id', $userId)->whereIn('discussion_id', $batch)->delete();
+
+                $this->recalculateMany($batch);
+
+                if ($record) {
+                    $record($removed);
+                }
+            }, 3);
+        }
     }
 
     /**

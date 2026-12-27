@@ -7,6 +7,7 @@ use Laminas\Diactoros\Response\JsonResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use TryHackX\TopicRating\Rating;
 use TryHackX\TopicRating\RatingWriter;
 
 class RemoveRatingsOfUserController implements RequestHandlerInterface
@@ -20,6 +21,8 @@ class RemoveRatingsOfUserController implements RequestHandlerInterface
         $actor = RequestUtil::getActor($request);
         $actor->assertAdmin();
 
-        return new JsonResponse(['removed' => $this->writer->removeAllOfUser($actor, (int) $request->getAttribute('routeParameters')['id'])]);
+        $userId = (int) $request->getAttribute('routeParameters')['id'];
+
+        return new JsonResponse(['removed' => $this->writer->removeAllOfUser($actor, $userId), 'left' => Rating::query()->where('user_id', $userId)->count()]);
     }
 }

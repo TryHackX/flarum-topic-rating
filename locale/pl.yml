@@ -198,6 +198,7 @@ tryhackx-topic-rating:
       remove_all: "Usuń wszystkie ({count})"
       confirm_one: "Usunąć tę ocenę ({name})?"
       confirm_all: "Usunąć wszystkie oceny ({count}) osoby {name}? Tego nie da się cofnąć."
+      removing_rest: "Pierwsze są już usunięte, pozostałe ({count}) usuwają się w tle."
       deleted_user: "[usunięte konto]"
       empty: "Jeszcze bez ocen."
       failed: "Nie udało się wczytać listy."

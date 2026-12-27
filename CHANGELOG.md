@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.4] - 2026-12-27
+
+### Fixed
+- **Deleting all ratings of one person cannot leave wrong scores behind.** Ratings and scores change together, in parts of 1000 topics, and each part is saved whole or not at all. It is the same for a deleted account and for `flarum/gdpr`.
+
+### Changed
+- With very many ratings the panel deletes the first 1000 at once and leaves the rest to the queue of the forum, so nobody waits for the page. The panel says how many are left, and the history has one entry with the full number.
+- The list of topics asks only for your ratings of the topics on it. Until now it read up to 5000 of your ratings each time, and for people with more of them it asked about every topic separately.
+
+### For developers
+- `Data\Ratings` takes the calculator from the container on purpose: `flarum/gdpr` creates its data types itself, with `new` and its own six arguments, so another constructor would stop the erasure of accounts. A new test runs the real erasure.
+
 ## [2.7.3] - 2026-12-27
 
 ### Changed

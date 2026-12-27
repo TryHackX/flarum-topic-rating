@@ -5,28 +5,20 @@ namespace TryHackX\TopicRating\Api;
 use Flarum\Api\Context;
 use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
-use Flarum\User\User;
 use TryHackX\TopicRating\Access\RatingPolicy;
 use TryHackX\TopicRating\AuthorMode;
 use TryHackX\TopicRating\AuthorModeResolver;
-use TryHackX\TopicRating\Rating;
+use TryHackX\TopicRating\OwnRatings;
 use TryHackX\TopicRating\RatingWriter;
 
 class DiscussionRatingFields
 {
-    protected const PRELOAD_CAP = 5000;
-
-    /**
-     * @var \WeakMap<User, object{ratings: array<int, int>, complete: bool, misses: array<int, int|null>}>
-     */
-    protected \WeakMap $actorRatings;
-
     public function __construct(
         protected RatingPolicy $policy,
         protected AuthorModeResolver $authorModes,
-        protected RatingWriter $writer
+        protected RatingWriter $writer,
+        protected OwnRatings $own
     ) {
-        $this->actorRatings = new \WeakMap();
     }
 
     public function __invoke(): array
@@ -76,7 +68,7 @@ class DiscussionRatingFields
                 ->get(fn (Discussion $discussion, Context $context) => $this->policy->isAuthor($context->getActor(), $discussion)),
             Schema\Integer::make('userRating')
                 ->nullable()
-                ->get(fn (Discussion $discussion, Context $context) => $context->getActor()->id ? $this->userRatingFor($context->getActor(), (int) $discussion->id) : null),
+                ->get(fn (Discussion $discussion, Context $context) => $context->getActor()->id ? $this->own->of($context->getActor(), $discussion) : null),
             Schema\Integer::make('initialRating')
                 ->nullable()
                 ->min(1)
@@ -92,41 +84,5 @@ class DiscussionRatingFields
                     }
                 }),
         ];
-    }
-
-    protected function userRatingFor(User $actor, int $discussionId): ?int
-    {
-        $cache = $this->actorRatingsFor($actor);
-
-        if (array_key_exists($discussionId, $cache->ratings)) {
-            return $cache->ratings[$discussionId];
-        }
-        if ($cache->complete) {
-            return null;
-        }
-        if (! array_key_exists($discussionId, $cache->misses)) {
-            $rating = Rating::query()->where('user_id', $actor->id)->where('discussion_id', $discussionId)->value('rating');
-            $cache->misses[$discussionId] = $rating === null ? null : (int) $rating;
-        }
-
-        return $cache->misses[$discussionId];
-    }
-
-    /**
-     * @return object{ratings: array<int, int>, complete: bool, misses: array<int, int|null>}
-     */
-    protected function actorRatingsFor(User $actor): object
-    {
-        if (! isset($this->actorRatings[$actor])) {
-            $rows = Rating::query()->where('user_id', $actor->id)->orderByDesc('id')->limit(self::PRELOAD_CAP + 1)->pluck('rating', 'discussion_id');
-
-            $this->actorRatings[$actor] = (object) [
-                'ratings' => $rows->take(self::PRELOAD_CAP)->map(fn ($rating) => (int) $rating)->all(),
-                'complete' => $rows->count() <= self::PRELOAD_CAP,
-                'misses' => [],
-            ];
-        }
-
-        return $this->actorRatings[$actor];
     }
 }

@@ -39,10 +39,7 @@ class Ratings extends Type
 
     public function anonymize(): void
     {
-        $ids = Rating::query()->where('user_id', $this->user->id)->pluck('discussion_id')->all();
-
-        Rating::query()->where('user_id', $this->user->id)->delete();
-        resolve(RatingRecalculator::class)->recalculateMany($ids);
+        resolve(RatingRecalculator::class)->takeBack($this->user->id);
     }
 
     public function delete(): void
