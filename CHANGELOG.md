@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.7] - 2026-12-28
+
+### Fixed
+- In the poster view of Thumb Sliders, the rating switches between five stars and one star at once when the window changes its width. Before, that needed the page to be loaded again.
+- In narrow columns, such as those of the Deck extension, the stars no longer lie on the text of the topic.
+
+### Changed
+- The code that decides who may rate a topic reads the tags straight from the topic. The rules are the same as before.
+
 ## [2.7.6] - 2026-12-28
 
 ### Changed

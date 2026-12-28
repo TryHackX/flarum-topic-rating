@@ -62,7 +62,7 @@ class RatingPolicy extends AbstractPolicy
             return $this->actorHasPermission($effective, 'discussion.rate') ? $allow : $this->deny();
         }
 
-        $tags = $this->loadDiscussionTags($discussion);
+        $tags = $discussion->tags;
 
         if ($tags->isEmpty()) {
             return $this->untaggedRatingEnabled() && $this->actorHasPermission($effective, 'discussion.rate') ? $allow : $this->deny();
@@ -144,7 +144,7 @@ class RatingPolicy extends AbstractPolicy
             return false;
         }
 
-        $tags = $this->loadDiscussionTags($discussion);
+        $tags = $discussion->tags;
 
         if ($tags->isEmpty()) {
             return ! $this->untaggedRatingEnabled();
@@ -198,7 +198,7 @@ class RatingPolicy extends AbstractPolicy
     {
         return $this->extensions->isEnabled('flarum-tags')
             && ! $this->untaggedRatingEnabled()
-            && $this->loadDiscussionTags($discussion)->isEmpty();
+            && $discussion->tags->isEmpty();
     }
 
     public function actorBypassesGlobal(User $actor): bool
@@ -253,16 +253,5 @@ class RatingPolicy extends AbstractPolicy
         }
 
         return $this->cachedActorGroupIds[$actor];
-    }
-
-    protected function loadDiscussionTags(Discussion $discussion)
-    {
-        try {
-            return $discussion->tags;
-        } catch (\PDOException $e) {
-            throw $e;
-        } catch (\Throwable) {
-            return collect();
-        }
     }
 }
