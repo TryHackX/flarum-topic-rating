@@ -37,8 +37,7 @@ return [
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
         ->css(__DIR__.'/less/forum.less')
-        ->route('/u/{username}/ratings', 'user.ratings')
-        ->content(RatingSchema::class, -100),
+        ->route('/u/{username}/ratings', 'user.ratings'),
 
     (new Extend\Frontend('admin'))
         ->js(__DIR__.'/js/dist/admin.js')
@@ -97,6 +96,8 @@ return [
             (new UserData())->addType(Ratings::class),
         ])
         ->whenExtensionEnabled('flarum-tags', fn () => [
+            (new Extend\Frontend('forum'))
+                ->content(RatingSchema::class, -100),
             (new Extend\Event())
                 ->listen(Deleting::class, CleanupTagConfig::class)
                 ->listen(DiscussionWasTagged::class, RefreshScoreWhenRetagged::class),

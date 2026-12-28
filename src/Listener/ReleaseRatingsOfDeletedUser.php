@@ -3,7 +3,6 @@
 namespace TryHackX\TopicRating\Listener;
 
 use Flarum\User\User;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use TryHackX\TopicRating\Rating;
 use TryHackX\TopicRating\RatingRecalculator;
@@ -13,9 +12,8 @@ class ReleaseRatingsOfDeletedUser
     /** @var array<int, array<int, int>> user id => rated discussion ids */
     protected array $pending = [];
 
-    public function __construct(
-        protected Container $container
-    ) {
+    public function __construct(protected RatingRecalculator $recalculator)
+    {
     }
 
     public function subscribe(Dispatcher $events): void
@@ -45,6 +43,6 @@ class ReleaseRatingsOfDeletedUser
             return;
         }
 
-        $this->container->make(RatingRecalculator::class)->takeBack((int) $user->id, $ids);
+        $this->recalculator->takeBack((int) $user->id, $ids);
     }
 }

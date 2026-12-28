@@ -3,6 +3,7 @@
 namespace TryHackX\TopicRating\Tests\integration\api;
 
 use PHPUnit\Framework\Attributes\Test;
+use TryHackX\TopicRating\AuthorModeResolver;
 use TryHackX\TopicRating\Tests\integration\RatingTestCase;
 
 /**
@@ -54,6 +55,21 @@ class ModeSwitchTest extends RatingTestCase
         $this->assertScore(self::REVIEW, 3, 2.67);
         $this->assertScore(self::OTHER, 1, 3.0);
         $this->assertSame(4, $this->database()->table('discussion_ratings')->count());
+    }
+
+    #[Test]
+    public function a_worker_that_remembers_the_old_mode_counts_with_the_saved_one(): void
+    {
+        $this->assertRated($this->rate(self::AUTHOR, self::REVIEW, 10));
+        $this->assertRated($this->rate(self::MEMBER, self::REVIEW, 2));
+        $remembers = $this->app()->getContainer()->make(AuthorModeResolver::class);
+        $this->assertSame('default', $remembers->configuredMode());
+
+        $this->database()->table('settings')->updateOrInsert(['key' => AuthorModeResolver::MODE_SETTING], ['value' => 'exclude']);
+        $this->recalculator()->refreshEffective();
+
+        $this->assertSame('default', $remembers->configuredMode());
+        $this->assertScore(self::REVIEW, 1, 1.0);
     }
 
     #[Test]

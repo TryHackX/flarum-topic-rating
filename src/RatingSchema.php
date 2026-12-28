@@ -31,7 +31,7 @@ class RatingSchema
             return;
         }
 
-        $tag = $discussion->tags?->first(fn ($tag) => isset($chosen[$tag->id]));
+        $tag = $discussion->tags->first(fn ($tag) => isset($chosen[$tag->id]));
 
         if (! $tag) {
             return;

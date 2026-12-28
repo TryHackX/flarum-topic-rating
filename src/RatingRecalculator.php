@@ -3,6 +3,7 @@
 namespace TryHackX\TopicRating;
 
 use Flarum\Extension\ExtensionManager;
+use Flarum\Settings\DatabaseSettingsRepository;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 
@@ -13,6 +14,7 @@ class RatingRecalculator
 
     public function __construct(
         protected ConnectionInterface $db,
+        protected DatabaseSettingsRepository $savedSettings,
         protected ExtensionManager $extensions
     ) {
     }
@@ -191,22 +193,14 @@ class RatingRecalculator
     }
 
     /**
-     * @return array{0: string, 1: array<int, string>}
+     * @return array{0: string, 1: array<int, string>} as saved now, because a queue worker goes on remembering the settings it started with
      */
     protected function currentModeAndScope(): array
     {
-        $raw = $this->db->table('settings')
-            ->whereIn('key', [AuthorModeResolver::MODE_SETTING, AuthorModeResolver::TAGS_SETTING])
-            ->pluck('value', 'key');
+        $saved = new AuthorModeResolver($this->savedSettings, $this->extensions);
+        $mode = $saved->configuredMode();
 
-        $mode = AuthorMode::normalize($raw->get(AuthorModeResolver::MODE_SETTING, AuthorMode::DEFAULT));
-        if ($mode === AuthorMode::DEFAULT) {
-            return [$mode, []];
-        }
-
-        return [$mode, $this->extensions->isEnabled('flarum-tags')
-            ? AuthorModeResolver::parseTagIds($raw->get(AuthorModeResolver::TAGS_SETTING, '[]'))
-            : []];
+        return [$mode, $mode === AuthorMode::DEFAULT ? [] : $saved->scopeTagIds()];
     }
 
     protected function eachIdRange(callable $callback): void

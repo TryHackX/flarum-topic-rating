@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.6] - 2026-12-28
+
+### Changed
+- The mode for authors is read through Flarum's own settings class, no longer straight from its table. It is still read fresh each time the scores are counted: a queue worker runs for days and remembers the settings it started with, so after a change of the mode it would count with the old one. A new test watches over this.
+- The rating for search engines is registered only when Tags is switched on, because it is meant for topics with the chosen tags.
+- The scores on your forum stay as they are.
+
 ## [2.7.5] - 2026-12-27
 
 ### Changed

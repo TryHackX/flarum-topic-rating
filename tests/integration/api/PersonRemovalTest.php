@@ -4,6 +4,7 @@ namespace TryHackX\TopicRating\Tests\integration\api;
 
 use Carbon\Carbon;
 use Flarum\Extension\ExtensionManager;
+use Flarum\Settings\DatabaseSettingsRepository;
 use Illuminate\Contracts\Queue\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use TryHackX\TopicRating\Job\RemoveRatingsOfUser;
@@ -62,7 +63,7 @@ class PersonRemovalTest extends RatingTestCase
         $this->assertRated($this->rate(self::MEMBER, self::OTHER, 4));
         $before = [$this->row(self::REVIEW), $this->row(self::OTHER)];
         $container = $this->app()->getContainer();
-        $container->instance(RatingRecalculator::class, new class($this->database(), $container->make(ExtensionManager::class)) extends RatingRecalculator {
+        $container->instance(RatingRecalculator::class, new class($this->database(), $container->make(DatabaseSettingsRepository::class), $container->make(ExtensionManager::class)) extends RatingRecalculator {
             public function recalculateMany(array $ids): void
             {
                 throw new \RuntimeException('the database went away');
