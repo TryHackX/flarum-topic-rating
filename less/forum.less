@@ -7,6 +7,8 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  margin-block: -0.2em;
+  padding-block: 0.2em;
 }
 
 .StarRating {
@@ -32,20 +34,20 @@
 
 .StarRating-main {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
 }
 
 .StarRating-starsWrap {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
 }
 
 .StarRating-stars {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   padding: 0;
   border: 0;
   background: none;
@@ -70,6 +72,8 @@
   height: 1.1em;
 
   .StarRating-starIcon {
+    position: relative;
+    top: 0.07em;
     color: @star-empty-color;
     transition: color 0.15s ease;
   }
@@ -83,14 +87,40 @@
   }
 }
 
-.StarRating--small .StarRating-star {
-  font-size: 1.2em;
+.StarRating--small {
+  line-height: inherit;
+
+  .StarRating-starsWrap::before {
+    content: '\200b';
+  }
+
+  .StarRating-star {
+    height: 1em;
+    font-size: 1.2em;
+  }
+
+  .StarRating-starIcon {
+    top: 2px;
+  }
+
+  .StarRating-number,
+  .AuthorRatingBadge {
+    margin-top: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
 }
 
-.StarRating--normal .StarRating-star {
-  width: 1.3em;
-  height: 1.3em;
-  font-size: 1.2em;
+.StarRating--normal {
+  .StarRating-star {
+    width: 1.3em;
+    height: 1.3em;
+    font-size: 1.2em;
+  }
+
+  .StarRating-starIcon {
+    top: 1px;
+  }
 }
 
 .StarRating--large .StarRating-star {
@@ -117,6 +147,16 @@
     width: 48px;
     height: 48px;
     font-size: 30px;
+  }
+
+  .StarRating--normal.StarRating--interactive {
+    .StarRating-star {
+      padding-bottom: 11px;
+    }
+
+    .StarRating-starIcon {
+      top: 7px;
+    }
   }
 }
 
@@ -222,7 +262,7 @@
 
 .StarRating-restrictedMessage {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   padding: 2px 0;
 }
@@ -230,17 +270,24 @@
 .StarRating--compact {
   display: inline-flex;
   flex-direction: row;
-  align-items: center;
+  align-items: baseline;
   gap: 3px;
+  vertical-align: baseline;
   white-space: nowrap;
 
+  &::before {
+    content: '\200b';
+    margin-inline-end: -3px;
+  }
+
   .StarRating-compactStar {
+    position: relative;
+    top: 1px;
     color: @star-color;
   }
 
   .StarRating-compactValue {
     color: var(--muted-color);
-    font-size: 0.92em;
     font-weight: 600;
   }
 
@@ -261,7 +308,7 @@
 
 .AuthorRatingBadge {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 3px;
   margin-top: 4px;
   color: var(--muted-color);
@@ -275,16 +322,13 @@
   }
 
   &-star {
+    position: relative;
+    top: 1px;
     color: @star-color;
   }
 
   &-value {
     font-weight: 600;
-  }
-
-  &--small {
-    margin-top: 2px;
-    font-size: 11px;
   }
 }
 
@@ -335,20 +379,26 @@
 .DiscussionListItem-meta-item--rating .StarRating {
   flex-wrap: wrap;
   justify-content: flex-end;
+
+  &:not(.StarRating--compact) {
+    gap: 4px 6px;
+  }
 }
 
 .DiscussionListItem-titleRating {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   margin-inline-start: 8px;
   font-size: 13px;
   font-weight: normal;
-  vertical-align: middle;
 
   .StarRating-star {
     width: 1.05em;
-    height: 1.05em;
     font-size: 1em;
+  }
+
+  .StarRating-starIcon {
+    top: 0;
   }
 
   @media @phone {
@@ -369,6 +419,9 @@
 }
 
 .StarDisplay {
+  position: relative;
+  top: 1px;
+
   &--full {
     color: @star-color;
   }
@@ -432,7 +485,7 @@
     li {
       display: grid;
       grid-template-columns: 1ch auto minmax(0, 1fr) 3ch;
-      align-items: center;
+      align-items: baseline;
       gap: 6px;
       color: var(--muted-color);
       font-size: 12px;
@@ -450,6 +503,8 @@
   }
 
   &-bar {
+    position: relative;
+    top: -1px;
     height: 7px;
     overflow: hidden;
     border-radius: 4px;
@@ -590,7 +645,7 @@
 
   &-item-stars {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
   }
 
@@ -662,7 +717,7 @@
 
   &-stars {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
     font-weight: 600;
   }

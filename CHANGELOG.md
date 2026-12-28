@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.8] - 2026-12-28
+
+### Fixed
+- **The stars stand level with their number.** They were up to 3 pixels too high: in the list of topics, on an open topic, in the window with ratings, in the search and on the page with the ratings of one person. The position no longer depends on the font, so it is right on Windows, on phones and on a Mac.
+- Half a star shows its whole tip. Until now the top of it was cut off.
+- The stars of a topic that nobody has rated yet stand exactly as high as the stars of the other topics.
+- In the list of topics, the lines with the rating, the views and the replies are the same distance apart.
+
+### Changed
+- The number beside a single star has the same size as the other numbers in the list.
+- README: new pictures of the list and of the window with ratings.
+
 ## [2.7.7] - 2026-12-28
 
 ### Fixed
